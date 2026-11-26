@@ -5,7 +5,7 @@ import type { Block } from "./components/Editor/types";
 import ViewFile from "./components/ViewFile";
 import Workspace from "./components/Workspace";
 import Editor from "./components/Editor/Editor";
-import generateBlocksFromOCR from "./lib/block_generator";
+import {generateBlocksFromOCR} from "./lib/block_generator";
 
 interface StartSessionResponse {
 	SessionID: string;
@@ -57,7 +57,7 @@ export default function App() {
 		async function getOCRData() {
 			try {
 				const response = await fetch(
-					`http://localhost:8000/uploads/ztest/output.json`,
+					`http://localhost:8000/uploads/ytest/output.json`,
 				);
 
 				if (!response.ok) {
@@ -78,29 +78,7 @@ export default function App() {
 		getOCRData();
 	}, [parsed, sessionID]);
 
-	async function HandleEdit(new_data: Block[]) {
-		try {
-			const payload = {
-				new_data: new_data,
-				session_id: "ztest",
-			};
-			const response = await fetch("/api/edit-json", {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(payload),
-			});
 
-			if (!response.ok) {
-				const res = await response.json();
-				console.log(res.detail);
-				throw new Error(`HTTP error! Status: ${response.status}`);
-			}
-			const data = await response.json();
-			console.log(data);
-		} catch (err) {
-			console.log("Could not edit file, error: ", err);
-		}
-	}
 
 	//temp code end
 
@@ -132,22 +110,12 @@ export default function App() {
 				</button>
 				{blocks && (
 					<div className="w-[70vw]">
-						<Editor
-							blocks={blocks}
-							imageUrl={`http://localhost:8000/uploads/ztest/processed_image.jpg`}
-							pageHeight={1778}
-							pageWidth={1296}
-							onEditBlock={updateBlock}
-						></Editor>
-						<button
-							className="p-5 bg-accent"
-							onClick={() => {
-								console.log(JSON.stringify(blocks));
-								HandleEdit(blocks);
-							}}
-						>
-							Confirm changes
-						</button>
+
+						<Workspace
+							sessionID="ytest"
+							file={null}
+						></Workspace>
+
 					</div>
 				)}
 			</div>

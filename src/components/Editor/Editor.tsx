@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import type { Block } from "./types";
+import type { Block, Table } from "./types";
 import TextBoundingBox from "./TextBoundingBox";
+import TableBoundingBox from "./TableBoundingBox";
 
 interface EditorProps {
 	imageUrl: string;
 	pageWidth: number;
 	pageHeight: number;
-	blocks: Block[];
+	blocks?: Block[];
+	tables?: Table[];
 	onEditBlock: (id: string, patch: Partial<Block>) => void;
 }
 
@@ -15,6 +17,7 @@ export default function Editor({
 	pageHeight,
 	pageWidth,
 	blocks,
+	tables,
 	onEditBlock
 }: EditorProps) {
 	const ref = useRef<HTMLDivElement>(null);
@@ -42,7 +45,7 @@ export default function Editor({
 				draggable={false}
 				className="absolute inset-0 h-full w-full"
 			/>
-			{blocks.map((b) => {
+			{blocks?.map((b) => {
 				return (
 					<TextBoundingBox
 						key={b.id}
@@ -52,6 +55,18 @@ export default function Editor({
 						imageWidth={pageWidth}
 						onChange={onEditBlock}
 					></TextBoundingBox>
+				);
+			})}
+			{tables?.map((t) => {
+				return (
+					<div key={t.tableId}>
+						<TableBoundingBox
+							table={t}
+							scale={scale}
+							imageHeight={pageHeight}
+							imageWidth={pageWidth}
+						/>
+					</div>
 				);
 			})}
 		</div>

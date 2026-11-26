@@ -3,8 +3,8 @@ import ChoiceButton from "./small components/ChoiceButton";
 import type { ViewFileProps } from "./ViewFile";
 import ViewFile from "./ViewFile";
 import Editor from "./Editor/Editor";
-import generateBlocksFromOCR from "../lib/block_generator";
-import type { Block } from "./Editor/types";
+import {generateBlocksFromOCR, generateTablesFromOCR} from "../lib/block_generator";
+import type { Block, Table } from "./Editor/types";
 
 interface WorkspaceProps extends ViewFileProps {
 	sessionID: string;
@@ -18,12 +18,17 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 	const [editorFilePath, setEditorFilePath] = useState<string | null>(null);
 	const [parsed, setParsed] = useState<boolean>(false);
 	const [blocks, setBlocks] = useState<Block[]>();
+	const [tables, setTables] = useState<Table[]>();
 	const [imageDimensions, setImageDimensions] = useState<{
 		width: number;
 		height: number;
 	}>();
 
 	async function StartParse() {
+		if (sessionID === "ytest") {
+			setParsed(true);
+			return;
+		}
 		try {
 			const payload = {
 				session_id: sessionID,
@@ -72,7 +77,9 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 					height: data["pages"]["1"]["size"]["height"],
 				});
 				const generated_blocks = generateBlocksFromOCR(data);
+				const generated_tables = generateTablesFromOCR(data);
 				setBlocks(generated_blocks);
+				setTables(generated_tables);
 			} catch (error) {
 				console.error("Failed to load JSON:", error);
 			}
@@ -81,14 +88,34 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 		getOCRData();
 	}, [parsed, sessionID]);
 
-	if (file && !file.name) {
-		return;
-	}
-
 	function updateBlock(id: string, patch: Partial<Block>) {
 		setBlocks((prev) =>
 			prev!.map((b) => (b.id === id ? { ...b, ...patch } : b)),
 		);
+	}
+
+	async function HandleEdit(new_data: Block[]) {
+		try {
+			const payload = {
+				new_data: new_data,
+				session_id: "ytest",
+			};
+			const response = await fetch("/api/edit-json", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(payload),
+			});
+
+			if (!response.ok) {
+				const res = await response.json();
+				console.log(res.detail);
+				throw new Error(`HTTP error! Status: ${response.status}`);
+			}
+			const data = await response.json();
+			console.log(data);
+		} catch (err) {
+			console.log("Could not edit file, error: ", err);
+		}
 	}
 
 	return (
@@ -104,13 +131,24 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 						className="w-fit mx-auto"
 					></ChoiceButton>
 					{currentView === "Editor" && blocks && imageDimensions ? (
-						<Editor
-							imageUrl={`http://localhost:8000/uploads/${sessionID}/processed_image.jpg`}
-							blocks={blocks!}
-							pageHeight={imageDimensions!.height}
-							pageWidth={imageDimensions!.width}
-							onEditBlock={updateBlock}
-						></Editor>
+						<div>
+							<Editor
+								imageUrl={`http://localhost:8000/uploads/${sessionID}/processed_image.jpg`}
+								blocks={blocks!}
+								pageHeight={imageDimensions!.height}
+								pageWidth={imageDimensions!.width}
+								onEditBlock={updateBlock}
+							></Editor>
+							<button
+								className="p-5 bg-accent"
+								onClick={() => {
+									console.log(JSON.stringify(blocks));
+									HandleEdit(blocks);
+								}}
+							>
+								Confirm changes
+							</button>
+						</div>
 					) : (
 						""
 					)}
