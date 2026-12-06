@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Block, Table } from "./types";
+import type { Block, Table, TableBlock } from "./types";
 import TextBoundingBox from "./TextBoundingBox";
 import TableBoundingBox from "./TableBoundingBox";
 
@@ -10,7 +10,7 @@ interface EditorProps {
 	blocks?: Block[];
 	tables?: Table[];
 	onEditBlock: (id: string, patch: Partial<Block>) => void;
-	onEditTable: (tableID: string, cellID: string, patch: Partial<Table>) => void;
+	onEditTable: (tableID: string, cellID: string, patch: Partial<TableBlock>) => void;
 }
 
 export default function Editor({

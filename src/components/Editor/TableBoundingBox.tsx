@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { toPercentStyle } from "./Geometry";
 import TextBoundingBox from "./TextBoundingBox";
-import type { Block, Table } from "./types";
+import type { Block, Table, TableBlock } from "./types";
 
 interface TableBoundingBoxProps {
 	table: Table;
 	scale: number;
 	imageWidth: number;
 	imageHeight: number;
-	onChange: (TableID: string, CellID: string, patch: Partial<Block>) => void;
+	onChange: (
+		TableID: string,
+		CellID: string,
+		patch: Partial<TableBlock>,
+	) => void;
 }
 
 export default function TableBoundingBox({
