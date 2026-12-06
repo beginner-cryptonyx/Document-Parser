@@ -3,8 +3,11 @@ import ChoiceButton from "./small components/ChoiceButton";
 import type { ViewFileProps } from "./ViewFile";
 import ViewFile from "./ViewFile";
 import Editor from "./Editor/Editor";
-import {generateBlocksFromOCR, generateTablesFromOCR} from "../lib/block_generator";
-import type { Block, Table } from "./Editor/types";
+import {
+	generateBlocksFromOCR,
+	generateTablesFromOCR,
+} from "../lib/block_generator";
+import type { Block, Table, TableBlock } from "./Editor/types";
 
 interface WorkspaceProps extends ViewFileProps {
 	sessionID: string;
@@ -94,6 +97,27 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 		);
 	}
 
+	function updateTableCell(
+		tableId: string,
+		cellId: string,
+		patch: Partial<TableBlock>,
+	) {
+		setTables((prev) =>
+			prev!.map((t) =>
+				t.tableId !== tableId
+					? t // not this table, leave untouched
+					: {
+							...t,
+							blocks: t.blocks?.map((cell) =>
+								cell.id === cellId
+									? { ...cell, ...patch }
+									: cell,
+							),
+						},
+			),
+		);
+	}
+
 	async function HandleEdit(new_data: Block[]) {
 		try {
 			const payload = {
@@ -135,9 +159,11 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 							<Editor
 								imageUrl={`http://localhost:8000/uploads/${sessionID}/processed_image.jpg`}
 								blocks={blocks!}
+								tables={tables}
 								pageHeight={imageDimensions!.height}
 								pageWidth={imageDimensions!.width}
 								onEditBlock={updateBlock}
+								onEditTable={updateTableCell}
 							></Editor>
 							<button
 								className="p-5 bg-accent"

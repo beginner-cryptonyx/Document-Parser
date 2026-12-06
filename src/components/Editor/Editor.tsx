@@ -10,6 +10,7 @@ interface EditorProps {
 	blocks?: Block[];
 	tables?: Table[];
 	onEditBlock: (id: string, patch: Partial<Block>) => void;
+	onEditTable: (tableID: string, cellID: string, patch: Partial<Table>) => void;
 }
 
 export default function Editor({
@@ -18,7 +19,8 @@ export default function Editor({
 	pageWidth,
 	blocks,
 	tables,
-	onEditBlock
+	onEditBlock,
+	onEditTable,
 }: EditorProps) {
 	const ref = useRef<HTMLDivElement>(null);
 	const [scale, setScale] = useState(1);
@@ -65,6 +67,7 @@ export default function Editor({
 							scale={scale}
 							imageHeight={pageHeight}
 							imageWidth={pageWidth}
+							onChange={onEditTable}
 						/>
 					</div>
 				);

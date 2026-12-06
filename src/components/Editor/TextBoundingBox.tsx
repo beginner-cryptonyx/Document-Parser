@@ -32,7 +32,6 @@ export default function TextBoundingBox({
 	const edited = block.text !== block.original;
 	const fontSize = calculateFontSize(block, block.original.length, scale);
 
-	const [isDeleted, setIsDeleted] = useState(false);
 
 	function handleMouseDown(e: React.MouseEvent<HTMLTextAreaElement>) {
 		if (e.button !== 0) return;
@@ -82,9 +81,7 @@ export default function TextBoundingBox({
 		}
 	}
 	
-	if (isDeleted) {
-		return null;
-	}
+
 	function handleMouseMove(e: React.MouseEvent<HTMLTextAreaElement>) {
 		if (e.buttons) return; // a button is held down (mid-drag), leave the cursor alone
 
