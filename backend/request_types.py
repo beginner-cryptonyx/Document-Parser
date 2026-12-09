@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from ruamel.yaml import Any
 
 class StartParseRequest(BaseModel):
     session_id: str
@@ -6,8 +7,9 @@ class StartParseRequest(BaseModel):
     lang_list: list[str] | None = None
     detect_table_structure: bool = True
     detect_formula: bool = True
-    
-    
-class EditJsonRequest(BaseModel):
+
+
+class PayloadData(BaseModel):
     session_id: str
-    new_data: list[dict]
+    texts: list[Any]  
+    tables: list[Any]

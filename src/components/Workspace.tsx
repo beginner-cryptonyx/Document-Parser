@@ -13,6 +13,12 @@ interface WorkspaceProps extends ViewFileProps {
 	sessionID: string;
 }
 
+interface PayLoad {
+	session_id: string;
+	texts: Block[];
+	tables: Table[];
+}
+
 export default function Workspace({ file, sessionID }: WorkspaceProps) {
 	const [currentView, setCurrentView] = useState<"Output" | "Editor">(
 		"Output",
@@ -118,12 +124,8 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 		);
 	}
 
-	async function HandleEdit(new_data: Block[]) {
+	async function HandleEdit(payload: PayLoad) {
 		try {
-			const payload = {
-				new_data: new_data,
-				session_id: "ytest",
-			};
 			const response = await fetch("/api/edit-json", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -169,7 +171,11 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 								className="p-5 bg-accent"
 								onClick={() => {
 									console.log(JSON.stringify(blocks));
-									HandleEdit(blocks);
+									HandleEdit({
+										session_id: sessionID,
+										texts: blocks!,
+										tables: tables!,
+									} as PayLoad);
 								}}
 							>
 								Confirm changes

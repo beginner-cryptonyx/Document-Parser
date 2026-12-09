@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from package.OCR import OCR
 from package.ImageProcessing import ImageProcessor
 from package.FileHandling import update_json 
-from request_types import StartParseRequest, EditJsonRequest
+from request_types import StartParseRequest, PayloadData
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
@@ -107,9 +107,10 @@ def start_parse(ParseParams: StartParseRequest):
         ) from exc
 
 @app.post("/api/edit-json")
-def edit_json(EditJsonRequest: EditJsonRequest):
-    session_id = EditJsonRequest.session_id
-    new_data = EditJsonRequest.new_data
+def edit_json(PayloadData: PayloadData):
+    session_id = PayloadData.session_id
+    new_data = PayloadData.texts
+    print(PayloadData.tables)
 
     if not session_id:
         raise HTTPException(status_code=400, detail="Session ID is required")
