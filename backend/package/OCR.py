@@ -13,6 +13,7 @@ from docling.datamodel.pipeline_options import (
     TesseractCliOcrOptions,
     TableStructureOptions,
 )
+from docling_core.types.doc.common.content_layer import ContentLayer
 
 
 class OCR:
@@ -21,17 +22,17 @@ class OCR:
         self,
         lang_list: list[str] | None = [
             "eng",
-            "hin",
-            "mar",
-            "ben",
-            "tam",
-            "tel",
-            "kan",
-            "mal",
-            "guj",
-            "pan",
-            "ori",
-            "asm",
+            # "hin",
+            # "mar",
+            # "ben",
+            # "tam",
+            # "tel",
+            # "kan",
+            # "mal",
+            # "guj",
+            # "pan",
+            # "ori",
+            # "asm",
         ],
         detect_table_structure: bool = True,
         detect_formula: bool = True,
@@ -93,7 +94,16 @@ class OCR:
         result = self.converter.convert(Path(file_path))
         doc = result.document
 
-        for item, _ in doc.iterate_items():
+        def to_top_left(bbox, page_h):
+            bbox = bbox.to_top_left_origin(page_h)  # no-op if already TOPLEFT
+            bbox.l, bbox.t, bbox.r, bbox.b = map(
+                round, (bbox.l, bbox.t, bbox.r, bbox.b)
+            )
+            return bbox
+
+        for item, _ in doc.iterate_items(
+            traverse_pictures=True, included_content_layers=set(ContentLayer)
+        ):
             for prov in getattr(item, "prov", []):
                 page_h = doc.pages[prov.page_no].size.height
                 bbox = prov.bbox.to_top_left_origin(page_h)
