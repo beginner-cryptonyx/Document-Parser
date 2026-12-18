@@ -119,8 +119,8 @@ class OCR:
 
 
 if __name__ == "__main__":
-    img_path = Path(__file__).parent / "test/test1.jpg"
-    json_path = Path(__file__).parent / "test/output.json"
+    img_path = Path(__file__).parent / "test/test2.jpg"
+    json_path = Path(__file__).parent / "test/output2.json"
 
     ocr = OCR()
     ocr.convert_document(str(img_path), str(json_path))

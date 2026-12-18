@@ -1,14 +1,11 @@
-from pathlib import Path
-from docling.datamodel.backend_options import DeclarativeBackendOptions
-from docling.datamodel.base_models import InputFormat
-from docling.document_converter import DocumentConverter, DoclingJSONFormatOption
+import json
+from typing import Literal
 
-converter = DocumentConverter(
-    format_options={
-        InputFormat.JSON_DOCLING: DoclingJSONFormatOption(
-            backend_options=DeclarativeBackendOptions(enable_local_fetch=True, kind="declarative", enable_remote_fetch=True)
-        )
-    }
-)
-doc = converter.convert(Path("./backend/package/test/output.json"))
-doc.document.save_as_markdown(Path("./backend/package/test/output.md"))
+
+def dedoclingify(docling_json_path, output_path):
+    
+    output:dict[Literal["name","body","tables","pages"], str|dict] = {}
+    with open(docling_json_path, "r") as f:
+        docling_data = json.load(f)
+        
+    

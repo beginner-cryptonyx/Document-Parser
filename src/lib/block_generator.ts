@@ -1,5 +1,4 @@
-import type { Block, Table, TableBlock } from "../components/Editor/types";
-import type { Box } from "../components/Editor/types";
+import type { Box } from "../components/Workspace/types";
 
 export function generateBlocksFromOCR(ocrData: any): Block[] {
 	const blocks: Block[] = [];

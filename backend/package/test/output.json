@@ -30,10 +30,13 @@
         "$ref": "#/groups/1"
       },
       {
+        "$ref": "#/texts/7"
+      },
+      {
         "$ref": "#/groups/2"
       },
       {
-        "$ref": "#/texts/10"
+        "$ref": "#/texts/11"
       }
     ],
     "content_layer": "body",
@@ -88,7 +91,7 @@
           "$ref": "#/pictures/0"
         },
         {
-          "$ref": "#/texts/9"
+          "$ref": "#/texts/10"
         }
       ],
       "content_layer": "body",
@@ -194,17 +197,17 @@
             "l": 172.0,
             "t": 510.0,
             "r": 1043.0,
-            "b": 566.0,
+            "b": 565.0,
             "coord_origin": "TOPLEFT"
           },
           "charspan": [
             0,
-            58
+            56
           ]
         }
       ],
-      "orig": "1. Tab. Pantoprazole 40 mag \u2014 1-0-0 before food x > da (45",
-      "text": "Tab. Pantoprazole 40 mag \u2014 1-0-0 before food x > da (45",
+      "orig": "1. Tab. Pantoprazole 40 mag \u2014 1-0-0 before food x # days",
+      "text": "Tab. Pantoprazole 40 mag \u2014 1-0-0 before food x # days",
       "enumerated": true,
       "marker": "1."
     },
@@ -232,8 +235,8 @@
           ]
         }
       ],
-      "orig": "2. Tab. Ondansetron + wg \u2014 SOS for Vomiting",
-      "text": "Tab. Ondansetron + wg \u2014 SOS for Vomiting",
+      "orig": "2. Tab. Ondansetron 4 wg \u2014 SOS for Vomiting",
+      "text": "Tab. Ondansetron 4 wg \u2014 SOS for Vomiting",
       "enumerated": true,
       "marker": "2."
     },
@@ -261,10 +264,10 @@
           ]
         }
       ],
-      "orig": "\u0993. ORS sachets \u2014 after each Loose stool",
-      "text": "\u0993. ORS sachets \u2014 after each Loose stool",
-      "enumerated": false,
-      "marker": ""
+      "orig": "3. ORS sachets \u2014 after each Loose stool",
+      "text": "ORS sachets \u2014 after each Loose stool",
+      "enumerated": true,
+      "marker": "3."
     },
     {
       "self_ref": "#/texts/6",
@@ -286,19 +289,19 @@
           },
           "charspan": [
             0,
-            43
+            42
           ]
         }
       ],
-      "orig": "4. Cap. Racecadotril 100 wg \u2014 1-1-1\u0c6b = days",
-      "text": "Cap. Racecadotril 100 wg \u2014 1-1-1\u0c6b = days",
+      "orig": "4. Cap. Racecadotril 100 wg \u2014 1-1-1x3 days",
+      "text": "Cap. Racecadotril 100 wg \u2014 1-1-1x3 days",
       "enumerated": true,
       "marker": "4."
     },
     {
       "self_ref": "#/texts/7",
       "parent": {
-        "$ref": "#/pictures/0"
+        "$ref": "#/body"
       },
       "children": [],
       "content_layer": "body",
@@ -307,20 +310,20 @@
         {
           "page_no": 1,
           "bbox": {
-            "l": 812.6666666666666,
-            "t": 577.3333333333333,
-            "r": 948.0,
-            "b": 531.0,
-            "coord_origin": "BOTTOMLEFT"
+            "l": 172.0,
+            "t": 956.0,
+            "r": 977.0,
+            "b": 1010.0,
+            "coord_origin": "TOPLEFT"
           },
           "charspan": [
             0,
-            5
+            55
           ]
         }
       ],
-      "orig": "\u0ae8\u0ae6/\u0ae6\u0aee",
-      "text": "\u0ae8\u0ae6/\u0ae6\u0aee"
+      "orig": "Adv: Plenty of fluids, soft diet. Review after 3 da ys.",
+      "text": "Adv: Plenty of fluids, soft diet. Review after 3 da ys."
     },
     {
       "self_ref": "#/texts/8",
@@ -334,23 +337,50 @@
         {
           "page_no": 1,
           "bbox": {
-            "l": 963.0,
-            "t": 577.3333333333333,
-            "r": 1067.6666666666667,
-            "b": 531.0,
-            "coord_origin": "BOTTOMLEFT"
+            "l": 813.0,
+            "t": 1201.0,
+            "r": 882.0,
+            "b": 1247.0,
+            "coord_origin": "TOPLEFT"
           },
           "charspan": [
             0,
-            2
+            1
           ]
         }
       ],
-      "orig": "\u0a9c\u0a9c",
-      "text": "\u0a9c\u0a9c"
+      "orig": "a",
+      "text": "a"
     },
     {
       "self_ref": "#/texts/9",
+      "parent": {
+        "$ref": "#/pictures/0"
+      },
+      "children": [],
+      "content_layer": "body",
+      "label": "text",
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 948.0,
+            "t": 1201.0,
+            "r": 1068.0,
+            "b": 1247.0,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            3
+          ]
+        }
+      ],
+      "orig": "NSN",
+      "text": "NSN"
+    },
+    {
+      "self_ref": "#/texts/10",
       "parent": {
         "$ref": "#/groups/2"
       },
@@ -377,7 +407,7 @@
       "text": "Signature"
     },
     {
-      "self_ref": "#/texts/10",
+      "self_ref": "#/texts/11",
       "parent": {
         "$ref": "#/body"
       },
@@ -389,10 +419,10 @@
           "page_no": 1,
           "bbox": {
             "l": 370.0,
-            "t": 144.0,
+            "t": 1634.0,
             "r": 911.0,
-            "b": 119.0,
-            "coord_origin": "BOTTOMLEFT"
+            "b": 1659.0,
+            "coord_origin": "TOPLEFT"
           },
           "charspan": [
             0,
@@ -400,8 +430,8 @@
           ]
         }
       ],
-      "orig": "Clinic hours 9 am - 1 pm, 5 pm - 8 pm * Ph 080-2663 1200",
-      "text": "Clinic hours 9 am - 1 pm, 5 pm - 8 pm * Ph 080-2663 1200"
+      "orig": "Clinic hours 9 am - 1 pm, 5 pm - 8 pm - Ph 080-2663 1200",
+      "text": "Clinic hours 9 am - 1 pm, 5 pm - 8 pm - Ph 080-2663 1200"
     }
   ],
   "pictures": [
@@ -412,10 +442,10 @@
       },
       "children": [
         {
-          "$ref": "#/texts/7"
+          "$ref": "#/texts/8"
         },
         {
-          "$ref": "#/texts/8"
+          "$ref": "#/texts/9"
         }
       ],
       "content_layer": "body",

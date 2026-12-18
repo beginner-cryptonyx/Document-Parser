@@ -6,16 +6,20 @@ from docling_core.types.doc.base import BoundingBox
 
 
 class ImageProcessor:
-    def __init__(self, sessionID: str, filename:str, folder_path: Path, json_path: Path ):
+    def __init__(
+        self, sessionID: str, filename: str, folder_path: Path, json_path: Path
+    ):
         self.sessionID = sessionID
         self.filename = filename
         self.folder_path = folder_path
         self.json_path = json_path
-        
+
     def process_image(self):
         img = cv.imread(str(self.folder_path / self.filename))
         if img is None:
-            raise FileNotFoundError(f"Could not load image at: {self.folder_path / self.filename}")
+            raise FileNotFoundError(
+                f"Could not load image at: {self.folder_path / self.filename}"
+            )
 
         with open(self.json_path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -29,4 +33,4 @@ class ImageProcessor:
                     (0, 255, 0),
                     2,
                 )
-        cv.imwrite(str(self.folder_path / "processed_image.jpg"), img)
+        cv.imwrite(Path(self.folder_path, "pages", "1.jpg"), img)

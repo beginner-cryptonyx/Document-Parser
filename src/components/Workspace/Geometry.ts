@@ -1,4 +1,4 @@
-import type { Box } from "./types";
+import type { bbox } from "./types";
 
 export type ActiveResizeEdges = {
 	topEdge: boolean;
@@ -16,11 +16,19 @@ const MIN_BOX_SIZE = 16;
  * @param Height - Height of the bounding box
  * @returns - Styles that will be used in order to render each bounding box
  */
-export const toPercentStyle = (box: Box, Width: number, Height: number) => ({
-	left: `${(box.left / Width) * 100}%`,
-	top: `${(box.top / Height) * 100}%`,
-	width: `${((box.right - box.left) / Width) * 100}%`,
-	height: `${((box.bottom - box.top) / Height) * 100}%`,
+export const toPercentStyle = ({
+	box,
+	Width,
+	Height,
+}: {
+	box: bbox;
+	Width: number;
+	Height: number;
+}) => ({
+	left: `${(box.l / Width) * 100}%`,
+	top: `${(box.t / Height) * 100}%`,
+	width: `${((box.r - box.l) / Width) * 100}%`,
+	height: `${((box.b - box.t) / Height) * 100}%`,
 });
 
 /**
@@ -61,7 +69,10 @@ export const isResizing = (event: ActiveResizeEdges) =>
  * @param shift - Whether the shift key is currently pressed
  * @returns - The appropriate cursor style
  */
-export function setAppropriateCursorStyle(event: ActiveResizeEdges, shift: boolean) {
+export function setAppropriateCursorStyle(
+	event: ActiveResizeEdges,
+	shift: boolean,
+) {
 	if (
 		(event.topEdge && event.leftEdge) ||
 		(event.bottomEdge && event.rightEdge)
@@ -84,12 +95,14 @@ export function setAppropriateCursorStyle(event: ActiveResizeEdges, shift: boole
  * @param dy - The amount to move the box in the y direction
  * @returns - The new bounding box with the updated position
  */
-export function moveBox(box: Box, dx: number, dy: number): Box {
+export function moveBox(box: bbox, dx: number, dy: number): bbox {
 	return {
-		left: box.left + dx,
-		top: box.top + dy,
-		right: box.right + dx,
-		bottom: box.bottom + dy,
+		l: box.l + dx,
+		t: box.t + dy,
+		r: box.r + dx,
+		b: box.b + dy,
+
+		coord_origin: "TOPLEFT",
 	};
 }
 /**
@@ -101,21 +114,18 @@ export function moveBox(box: Box, dx: number, dy: number): Box {
  * @returns - The new bounding box with the updated size
  */
 export function resizeBox(
-	box: Box,
+	box: bbox,
 	edgesToResize: ActiveResizeEdges,
 	dx: number,
 	dy: number,
-): Box {
-	let { left, top, right, bottom } = box;
-	if (edgesToResize.leftEdge)
-		left = Math.min(box.left + dx, box.right - MIN_BOX_SIZE);
-	if (edgesToResize.rightEdge)
-		right = Math.max(box.right + dx, box.left + MIN_BOX_SIZE);
-	if (edgesToResize.topEdge)
-		top = Math.min(box.top + dy, box.bottom - MIN_BOX_SIZE);
+): bbox {
+	let { l, t, r, b } = box;
+	if (edgesToResize.leftEdge) l = Math.min(box.l + dx, box.r - MIN_BOX_SIZE);
+	if (edgesToResize.rightEdge) r = Math.max(box.r + dx, box.l + MIN_BOX_SIZE);
+	if (edgesToResize.topEdge) t = Math.min(box.t + dy, box.b - MIN_BOX_SIZE);
 	if (edgesToResize.bottomEdge)
-		bottom = Math.max(box.bottom + dy, box.top + MIN_BOX_SIZE);
-	return { left, top, right, bottom };
+		b = Math.max(box.b + dy, box.t + MIN_BOX_SIZE);
+	return { l, t, r, b, coord_origin: "TOPLEFT" };
 }
 
 /**
@@ -125,8 +135,15 @@ export function resizeBox(
  * @param scale - The scale of the image
  * @returns - The calculated font size
  */
-export function calculateFontSize(box: Box, textLength: number, scale: number) {
-	const area =
-		(box.right - box.left) * (box.bottom - box.top) * scale * scale;
+export function calculateFontSize({
+	box,
+	scale,
+	textLength,
+}: {
+	box: bbox;
+	textLength: number;
+	scale: number;
+}) {
+	const area = (box.r - box.l) * (box.b - box.t) * scale * scale;
 	return Math.max(8, Math.sqrt(area / Math.max(1, textLength * 1.1)));
 }

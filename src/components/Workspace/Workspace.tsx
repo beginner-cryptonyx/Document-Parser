@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
-import ChoiceButton from "./small components/ChoiceButton";
-import type { ViewFileProps } from "./ViewFile";
-import ViewFile from "./ViewFile";
-import Editor from "./Editor/Editor";
-import {
-	generateBlocksFromOCR,
-	generateTablesFromOCR,
-} from "../lib/block_generator";
-import type { Block, Table, TableBlock } from "./Editor/types";
+import { useEffect, useState, useReducer } from "react";
+import ChoiceButton from "../small components/ChoiceButton";
+import type { ViewFileProps } from "../ViewFile";
+import ViewFile from "../ViewFile";
+import Editor from "./Editor";
+
+import type { DoclangDocument } from "./types";
+import { toDocument } from "./utils";
 
 interface WorkspaceProps extends ViewFileProps {
 	sessionID: string;
@@ -15,8 +13,27 @@ interface WorkspaceProps extends ViewFileProps {
 
 interface PayLoad {
 	session_id: string;
-	texts: Block[];
-	tables: Table[];
+	// texts: Block[];
+	// tables: Table[];
+}
+
+type actions =
+	| { type: "initialize"; payload: DoclangDocument }
+	| { type: "move" }
+	| { type: "delete" }
+	| { type: "resize" }
+	| { type: "textUpdate" };
+
+function reducer(
+	state: DoclangDocument | null,
+	action: actions,
+): DoclangDocument | null {
+	switch (action.type) {
+		case "initialize":
+			return action.payload;
+		default:
+			return null;
+	}
 }
 
 export default function Workspace({ file, sessionID }: WorkspaceProps) {
@@ -26,12 +43,12 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 
 	const [editorFilePath, setEditorFilePath] = useState<string | null>(null);
 	const [parsed, setParsed] = useState<boolean>(false);
-	const [blocks, setBlocks] = useState<Block[]>();
-	const [tables, setTables] = useState<Table[]>();
-	const [imageDimensions, setImageDimensions] = useState<{
-		width: number;
-		height: number;
-	}>();
+	// const [imageDimensions, setImageDimensions] = useState<{
+	// 	width: number;
+	// 	height: number;
+	// }>();
+
+	const [state, dispatch] = useReducer(reducer, null);
 
 	async function StartParse() {
 		if (sessionID === "ytest") {
@@ -72,23 +89,23 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 		async function getOCRData() {
 			try {
 				const response = await fetch(
-					`http://localhost:8000/uploads/${sessionID}/output.json`,
+					`http://localhost:8000/uploads/${sessionID}/output_temp.json`,
 				);
 
 				if (!response.ok) {
 					throw new Error(`HTTP error! Status: ${response.status}`);
 				}
 
-				const data = await response.json();
-				console.log(data);
-				setImageDimensions({
-					width: data["pages"]["1"]["size"]["width"],
-					height: data["pages"]["1"]["size"]["height"],
-				});
-				const generated_blocks = generateBlocksFromOCR(data);
-				const generated_tables = generateTablesFromOCR(data);
-				setBlocks(generated_blocks);
-				setTables(generated_tables);
+				const raw = (await response.json()) as DoclangDocument;
+				const doc = toDocument(raw);
+				console.log(doc);
+				dispatch({ type: "initialize", payload: doc });
+				// setImageDimensions({
+				// 	width: doc["pages"]["1"]["size"]["width"],
+				// 	height: doc["pages"]["1"]["size"]["height"],
+				// });
+				// const generated_blocks = generateBlocksFromOCR(data);
+				// setBlocks(generated_blocks);
 			} catch (error) {
 				console.error("Failed to load JSON:", error);
 			}
@@ -96,33 +113,6 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 
 		getOCRData();
 	}, [parsed, sessionID]);
-
-	function updateBlock(id: string, patch: Partial<Block>) {
-		setBlocks((prev) =>
-			prev!.map((b) => (b.id === id ? { ...b, ...patch } : b)),
-		);
-	}
-
-	function updateTableCell(
-		tableId: string,
-		cellId: string,
-		patch: Partial<TableBlock>,
-	) {
-		setTables((prev) =>
-			prev!.map((t) =>
-				t.tableId !== tableId
-					? t // not this table, leave untouched
-					: {
-							...t,
-							blocks: t.blocks?.map((cell) =>
-								cell.id === cellId
-									? { ...cell, ...patch }
-									: cell,
-							),
-						},
-			),
-		);
-	}
 
 	async function HandleEdit(payload: PayLoad) {
 		try {
@@ -156,28 +146,15 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 						selected={currentView}
 						className="w-fit mx-auto"
 					></ChoiceButton>
-					{currentView === "Editor" && blocks && imageDimensions ? (
+					{currentView === "Editor" && state ? (
 						<div>
 							<Editor
-								imageUrl={`http://localhost:8000/uploads/${sessionID}/processed_image.jpg`}
-								blocks={blocks!}
-								tables={tables}
-								pageHeight={imageDimensions!.height}
-								pageWidth={imageDimensions!.width}
-								onEditBlock={updateBlock}
-								onEditTable={updateTableCell}
+								doc={state!}
+								sessionID={sessionID}
+								// pageHeight={imageDimensions!.height}
+								// pageWidth={imageDimensions!.width}
 							></Editor>
-							<button
-								className="p-5 bg-accent"
-								onClick={() => {
-									console.log(JSON.stringify(blocks));
-									HandleEdit({
-										session_id: sessionID,
-										texts: blocks!,
-										tables: tables!,
-									} as PayLoad);
-								}}
-							>
+							<button className="p-5 bg-accent">
 								Confirm changes
 							</button>
 						</div>

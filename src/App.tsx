@@ -1,11 +1,11 @@
 import UploadFile from "./components/UploadFile";
 import { useState, useEffect } from "react";
 import { type fileUploadStatus } from "./types";
-import type { Block } from "./components/Editor/types";
+import type { Block } from "./components/Workspace/types";
 import ViewFile from "./components/ViewFile";
-import Workspace from "./components/Workspace";
-import Editor from "./components/Editor/Editor";
-import {generateBlocksFromOCR} from "./lib/block_generator";
+import Workspace from "./components/Workspace/Workspace";
+import Editor from "./components/Workspace/Editor";
+import { generateBlocksFromOCR } from "./lib/block_generator";
 
 interface StartSessionResponse {
 	SessionID: string;
@@ -46,11 +46,6 @@ export default function App() {
 	const [blocks, setBlocks] = useState<Block[]>();
 	const [jsonOutput, setJsonOutput] = useState<Block[]>();
 
-	function updateBlock(id: string, patch: Partial<Block>) {
-		setBlocks((prev) =>
-			prev!.map((b) => (b.id === id ? { ...b, ...patch } : b)),
-		);
-	}
 	useEffect(() => {
 		if (!parsed) return; // Don't fetch before parsing finishes
 
@@ -77,8 +72,6 @@ export default function App() {
 
 		getOCRData();
 	}, [parsed, sessionID]);
-
-
 
 	//temp code end
 
@@ -110,12 +103,7 @@ export default function App() {
 				</button>
 				{blocks && (
 					<div className="w-[70vw]">
-
-						<Workspace
-							sessionID="ytest"
-							file={null}
-						></Workspace>
-
+						<Workspace sessionID="ytest" file={null}></Workspace>
 					</div>
 				)}
 			</div>

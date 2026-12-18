@@ -5,7 +5,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from package.OCR import OCR
 from package.ImageProcessing import ImageProcessor
-from package.FileHandling import update_json 
+from package.FileHandling import flatten_doclang, export_flattened_doclang
 from request_types import StartParseRequest, PayloadData
 from fastapi.staticfiles import StaticFiles
 
@@ -79,35 +79,43 @@ def start_parse(ParseParams: StartParseRequest):
     session_path = BASE_DIR / ParseParams.session_id
 
     input_file_path = session_path / ParseParams.filename
-    output_file_path = session_path / "output.json"
+    temp_output_file_path = session_path / "output_temp.json"
+    final_output_file_path = session_path / "output.json"
 
     if not session_path.exists() or not session_path.is_dir():
         raise HTTPException(status_code=400, detail="Invalid session ID")
 
     try:
         converter.convert_document(
-            file_path=str(input_file_path), output_json_path=str(output_file_path)
+            file_path=str(input_file_path), output_json_path=str(temp_output_file_path)
         )
 
         image_processor = ImageProcessor(
             sessionID=ParseParams.session_id,
             filename=ParseParams.filename,
             folder_path=session_path,
-            json_path=output_file_path,
+            json_path=temp_output_file_path,
         )
+
         image_processor.process_image()
+
+        doc = flatten_doclang(filename=temp_output_file_path)
+        final_output_file_path = export_flattened_doclang(
+            flattened_doclang=doc, output_path=final_output_file_path
+        )
 
         return {
             "message": "Document conversion successful",
-            "output_file": str(output_file_path),
+            "output_file": str(final_output_file_path),
         }
     except Exception as exc:
         raise HTTPException(
             status_code=500, detail="Error during document conversion"
         ) from exc
 
-@app.post("/api/edit-json")
-def edit_json(PayloadData: PayloadData):
+
+@app.post("/api/update-json")
+def update_json(PayloadData: PayloadData):
     session_id = PayloadData.session_id
     new_data = PayloadData.texts
     print(PayloadData.tables)
@@ -126,17 +134,9 @@ def edit_json(PayloadData: PayloadData):
 
     try:
 
-        update_json(
-            json_path_input=str(input_json_path),
-            json_path_output=str(output_json_path),
-            new_data=new_data,
-        )
-
         return {
             "message": "JSON update successful",
             "output_file": str(output_json_path),
         }
     except Exception as exc:
-        raise HTTPException(
-            status_code=500, detail="Error during JSON update"
-        ) from exc
+        raise HTTPException(status_code=500, detail="Error during JSON update") from exc
