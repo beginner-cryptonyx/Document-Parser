@@ -4,7 +4,7 @@ import type { ViewFileProps } from "../ViewFile";
 import ViewFile from "../ViewFile";
 import Editor from "./Editor";
 
-import type { DoclangDocument } from "./types";
+import type { Action, bbox, DoclangDocument, Target } from "./types";
 import FormatDocling from "./utils";
 
 interface WorkspaceProps extends ViewFileProps {
@@ -17,20 +17,91 @@ interface PayLoad {
 	// tables: Table[];
 }
 
-type actions =
-	| { type: "initialize"; payload: DoclangDocument }
-	| { type: "move" }
-	| { type: "delete" }
-	| { type: "resize" }
-	| { type: "textUpdate" };
+
+
+
+function patchTarget(
+	doc: DoclangDocument,
+	target: Target,
+	changes: { bbox?: bbox; text?: string },
+): DoclangDocument {
+	if (target.kind === "text") {
+		return {
+			...doc,
+			texts: doc.texts.map((textBox) => {
+				if (textBox.self_ref !== target.ref) return textBox;
+				return {
+					...textBox,
+					text: changes.text ?? textBox.text,
+					prov: changes.bbox
+						? [
+								{ ...textBox.prov[0], bbox: changes.bbox },
+								...textBox.prov.slice(1),
+							]
+						: textBox.prov,
+				};
+			}),
+		};
+	} else {
+		return {
+			...doc,
+			tables: doc.tables.map((table) => {
+				if (table.self_ref !== target.tableRef) return table;
+				return {
+					...table,
+
+					data: {
+						...table.data,
+						table_cells: table.data.table_cells.map((cell) => {
+							if (cell.id !== target.cellId) return cell;
+							return {
+								...cell,
+								bbox: changes.bbox ?? cell.bbox,
+								text: changes.text ?? cell.text,
+							};
+						}),
+					},
+				};
+			}),
+		};
+	}
+}
+
+function deleteTarget(doc: DoclangDocument, target: Target): DoclangDocument {
+	if (target.kind === "text") {
+		return {
+			...doc,
+			texts: doc.texts.filter((t) => t.self_ref !== target.ref),
+		};
+	}
+	return {
+		...doc,
+		tables: doc.tables.map((table) => {
+			if (table.self_ref !== target.tableRef) return table;
+			return {
+				...table,
+				data: {
+					...table.data,
+					table_cells: table.data.table_cells.filter(
+						(c) => c.id !== target.cellId,
+					),
+				},
+			};
+		}),
+	};
+}
 
 function reducer(
 	state: DoclangDocument | null,
-	action: actions,
+	action: Action,
 ): DoclangDocument | null {
+	if (action.type === "initialize") return action.payload;
+	if (!state) return state;
 	switch (action.type) {
-		case "initialize":
-			return action.payload;
+		case "update":
+			return patchTarget(state, action.target, action.changes);
+		case "delete":
+			return deleteTarget(state, action.target);
 		default:
 			return null;
 	}
@@ -94,6 +165,7 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 
 				const raw = (await response.json()) as DoclangDocument;
 				const doc = FormatDocling(raw);
+				console.log(doc);
 
 				dispatch({ type: "initialize", payload: doc });
 			} catch (error) {
@@ -138,7 +210,7 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 					></ChoiceButton>
 					{currentView === "Editor" && state ? (
 						<div>
-							<Editor doc={state!} sessionID={sessionID}></Editor>
+							<Editor doc={state!} sessionID={sessionID} dispatch={dispatch}></Editor>
 							<button className="p-5 bg-accent">
 								Confirm changes
 							</button>

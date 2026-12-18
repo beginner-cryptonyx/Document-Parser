@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import type { Block, DoclangDocument } from "./types";
+import { useEffect, useRef, useState, type Dispatch } from "react";
+import type { Action, bbox, Block, DoclangDocument, Target } from "./types";
 import BoundingBox from "./BoundingBox";
 
 interface EditorProps {
 	doc: DoclangDocument;
 	sessionID: string;
+	dispatch: Dispatch<Action>;
 }
 
-export default function Editor({ doc, sessionID }: EditorProps) {
+export default function Editor({ doc, sessionID, dispatch }: EditorProps) {
 	const ref = useRef<HTMLDivElement>(null);
 
 	const [page, setPage] = useState(1);
@@ -38,6 +39,15 @@ export default function Editor({ doc, sessionID }: EditorProps) {
 		);
 	}, [page]);
 
+	function boxProps(target: Target) {
+		return {
+			onCommitBox: (bbox: bbox) =>
+				dispatch({ type: "update", target, changes: { bbox } }),
+			onTextChange: (text: string) =>
+				dispatch({ type: "update", target, changes: { text } }),
+			onDelete: () => dispatch({ type: "delete", target }),
+		};
+	}
 	return (
 		<div
 			ref={ref}
@@ -62,6 +72,7 @@ export default function Editor({ doc, sessionID }: EditorProps) {
 							pageWidth={dimensions.width}
 							text={text.text}
 							scale={scale}
+							{...boxProps({ kind: "text", ref: text.self_ref })}
 						></BoundingBox>
 					);
 				})}
@@ -75,6 +86,11 @@ export default function Editor({ doc, sessionID }: EditorProps) {
 							pageWidth={dimensions.width}
 							box={cell.bbox}
 							scale={scale}
+							{...boxProps({
+								kind: "cell",
+								tableRef: table.self_ref,
+								cellId: cell.id!,
+							})}
 						></BoundingBox>
 					));
 				})}

@@ -1,11 +1,8 @@
-// new types
-
-
+// START DOCLING RELATED TYPES
 
 export type Block = bbox & {
-	text: string
-}
-
+	text: string;
+};
 
 export type bbox = {
 	l: number;
@@ -51,7 +48,6 @@ export type DoclangDocument = {
 
 	tables: {
 		self_ref: string;
-
 		parent: Ref;
 		children: Ref[];
 		content_layer: string;
@@ -59,13 +55,13 @@ export type DoclangDocument = {
 		prov: provType[];
 		data: {
 			table_cells: {
+				id?: string;
 				bbox: bbox;
 				text: string;
 				row_span: number;
 				col_span: number;
 				start_row_offset_idx: number;
 				start_col_offset_idx: number;
-				// orig: string;
 			}[];
 		};
 	}[];
@@ -74,3 +70,21 @@ export type DoclangDocument = {
 		{ size: { width: number; height: number }; page_no: number }
 	>;
 };
+
+// END DOCLING RELATED TYPES
+
+// START DISPATCH RELATED TYPES
+export type Target =
+	| { kind: "text"; ref: string }
+	| { kind: "cell"; tableRef: string; cellId: string };
+
+export type Action =
+	| { type: "initialize"; payload: DoclangDocument }
+	| { type: "delete"; target: Target }
+	| {
+			type: "update";
+			target: Target;
+			changes: { bbox?: bbox; text?: string };
+	  };
+// | { type: "add"; page_no: number; bbox: bbox };
+// END DISPATCH RELATED TYPES
