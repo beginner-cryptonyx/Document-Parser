@@ -15,11 +15,21 @@ class ImageProcessor:
         self.json_path = json_path
 
     def process_image(self):
+        print(
+            "processing image",
+            self.sessionID,
+            self.filename,
+            self.folder_path,
+            self.json_path,
+        )
         img = cv.imread(str(self.folder_path / self.filename))
         if img is None:
             raise FileNotFoundError(
                 f"Could not load image at: {self.folder_path / self.filename}"
             )
+
+        output_path = Path(self.folder_path) / "pages" / "1.jpg"
+        output_path.parent.mkdir(parents=True, exist_ok=True)
 
         with open(self.json_path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -33,4 +43,7 @@ class ImageProcessor:
                     (0, 255, 0),
                     2,
                 )
-        cv.imwrite(Path(self.folder_path, "pages", "1.jpg"), img)
+        print("trying to save")
+        success = cv.imwrite(str(output_path), img)
+        if not success:
+            raise RuntimeError(f"Failed to save image to {output_path}")
