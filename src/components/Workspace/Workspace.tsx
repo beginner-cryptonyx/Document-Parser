@@ -5,7 +5,7 @@ import ViewFile from "../ViewFile";
 import Editor from "./Editor";
 
 import type { DoclangDocument } from "./types";
-import { toDocument } from "./utils";
+import FormatDocling from "./utils";
 
 interface WorkspaceProps extends ViewFileProps {
 	sessionID: string;
@@ -43,10 +43,6 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 
 	const [editorFilePath, setEditorFilePath] = useState<string | null>(null);
 	const [parsed, setParsed] = useState<boolean>(false);
-	// const [imageDimensions, setImageDimensions] = useState<{
-	// 	width: number;
-	// 	height: number;
-	// }>();
 
 	const [state, dispatch] = useReducer(reducer, null);
 
@@ -97,15 +93,9 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 				}
 
 				const raw = (await response.json()) as DoclangDocument;
-				const doc = toDocument(raw);
-				console.log(doc);
+				const doc = FormatDocling(raw);
+
 				dispatch({ type: "initialize", payload: doc });
-				// setImageDimensions({
-				// 	width: doc["pages"]["1"]["size"]["width"],
-				// 	height: doc["pages"]["1"]["size"]["height"],
-				// });
-				// const generated_blocks = generateBlocksFromOCR(data);
-				// setBlocks(generated_blocks);
 			} catch (error) {
 				console.error("Failed to load JSON:", error);
 			}
@@ -148,12 +138,7 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 					></ChoiceButton>
 					{currentView === "Editor" && state ? (
 						<div>
-							<Editor
-								doc={state!}
-								sessionID={sessionID}
-								// pageHeight={imageDimensions!.height}
-								// pageWidth={imageDimensions!.width}
-							></Editor>
+							<Editor doc={state!} sessionID={sessionID}></Editor>
 							<button className="p-5 bg-accent">
 								Confirm changes
 							</button>

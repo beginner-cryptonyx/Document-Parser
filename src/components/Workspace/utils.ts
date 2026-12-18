@@ -68,3 +68,29 @@ export function toDocument(raw: DoclangDocument): DoclangDocument {
 		),
 	};
 }
+
+export function addTableCellIds(doc: DoclangDocument): DoclangDocument {
+	return {
+		...doc,
+		tables: doc.tables.map((table) => {
+			return {
+				...table,
+				data: {
+					...table.data,
+					table_cells: table.data.table_cells.map((table_cell, i) => {
+						return {
+							...table_cell,
+							id: `${i}-r${table_cell.start_row_offset_idx}c${table_cell.start_col_offset_idx}`,
+						};
+					}),
+				},
+			};
+		}),
+	};
+}
+
+export default function FormatDocling(raw: DoclangDocument): DoclangDocument {
+	let doc = toDocument(raw);
+	doc = addTableCellIds(doc);
+	return doc;
+}
