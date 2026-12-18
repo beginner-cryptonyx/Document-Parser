@@ -52,28 +52,32 @@ export default function Editor({ doc, sessionID }: EditorProps) {
 				draggable={false}
 				className="absolute inset-0 h-full w-full"
 			/>
-			{doc.texts.map((text) => {
-				return (
-					<BoundingBox
-						box={text.prov[0].bbox}
-						pageHeight={dimensions.height}
-						pageWidth={dimensions.width}
-						text={text.text}
-						scale={scale}
-					></BoundingBox>
-				);
-			})}
-			{doc.tables.map((table) => {
-				return table.data.table_cells.map((cell) => (
-					<BoundingBox
-						text={cell.text}
-						pageHeight={dimensions.height}
-						pageWidth={dimensions.width}
-						box={cell.bbox}
-						scale={scale}
-					></BoundingBox>
-				));
-			})}
+			{doc.texts
+				.filter((text) => text.prov[0].page_no === page)
+				.map((text) => {
+					return (
+						<BoundingBox
+							box={text.prov[0].bbox}
+							pageHeight={dimensions.height}
+							pageWidth={dimensions.width}
+							text={text.text}
+							scale={scale}
+						></BoundingBox>
+					);
+				})}
+			{doc.tables
+				.filter((table) => table.prov[0].page_no === page)
+				.map((table) => {
+					return table.data.table_cells.map((cell) => (
+						<BoundingBox
+							text={cell.text}
+							pageHeight={dimensions.height}
+							pageWidth={dimensions.width}
+							box={cell.bbox}
+							scale={scale}
+						></BoundingBox>
+					));
+				})}
 		</div>
 	);
 }
