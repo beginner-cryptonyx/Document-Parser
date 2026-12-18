@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Block, DoclangDocument } from "./types";
+import BoundingBox from "./BoundingBox";
 
 interface EditorProps {
 	doc: DoclangDocument;
@@ -51,6 +52,28 @@ export default function Editor({ doc, sessionID }: EditorProps) {
 				draggable={false}
 				className="absolute inset-0 h-full w-full"
 			/>
+			{doc.texts.map((text) => {
+				return (
+					<BoundingBox
+						box={text.prov[0].bbox}
+						pageHeight={dimensions.height}
+						pageWidth={dimensions.width}
+						text={text.text}
+						scale={scale}
+					></BoundingBox>
+				);
+			})}
+			{doc.tables.map((table) => {
+				return table.data.table_cells.map((cell) => (
+					<BoundingBox
+						text={cell.text}
+						pageHeight={dimensions.height}
+						pageWidth={dimensions.width}
+						box={cell.bbox}
+						scale={scale}
+					></BoundingBox>
+				));
+			})}
 		</div>
 	);
 }
