@@ -8,6 +8,8 @@ from package.ImageProcessing import ImageProcessor
 from package.FileHandling import flatten_doclang, export_flattened_doclang
 from request_types import StartParseRequest, PayloadData
 from fastapi.staticfiles import StaticFiles
+from package.doclang_types import Document
+import json
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"])
@@ -115,28 +117,30 @@ def start_parse(ParseParams: StartParseRequest):
 
 
 @app.post("/api/update-json")
-def update_json(PayloadData: PayloadData):
-    session_id = PayloadData.session_id
-    new_data = PayloadData.texts
-    print(PayloadData.tables)
+def update_json(payload_data: PayloadData):
+    session_id = payload_data.session_id
+    doc = payload_data.doc
 
     if not session_id:
         raise HTTPException(status_code=400, detail="Session ID is required")
 
     session_path = BASE_DIR / session_id
-    input_json_path = session_path / "output.json"
     output_json_path = session_path / "output_updated.json"
-    print(f"Input JSON Path: {input_json_path}")
     print(f"Output JSON Path: {output_json_path}")
 
     if not session_path.exists() or not session_path.is_dir():
         raise HTTPException(status_code=400, detail="Invalid session ID")
 
     try:
+        data = Document.model_dump_json(doc, by_alias=True, ensure_ascii=True, indent=2)
 
+        with open(output_json_path, "w", encoding="utf-8") as f:
+            f.write(data)
         return {
             "message": "JSON update successful",
             "output_file": str(output_json_path),
         }
     except Exception as exc:
-        raise HTTPException(status_code=500, detail="Error during JSON update") from exc
+        raise HTTPException(
+            status_code=500, detail=f"Error during JSON update: {exc}"
+        ) from exc

@@ -59,6 +59,7 @@ class TextType(BaseModel):
 
 
 class TableCellType(BaseModel):
+    id: str | None = Field(default=None, exclude=True)
     bbox: BBox
     row_span: int = Field(ge=1)
     col_span: int = Field(ge=1)
@@ -84,7 +85,7 @@ class TableType(BaseModel):
 
 
 class Document(BaseModel):
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="ignore")
     name: str
     origin: OrigType
     body: BodyType

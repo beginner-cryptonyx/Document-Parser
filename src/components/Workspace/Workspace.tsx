@@ -13,8 +13,7 @@ interface WorkspaceProps extends ViewFileProps {
 
 interface PayLoad {
 	session_id: string;
-	// texts: Block[];
-	// tables: Table[];
+	doc: DoclangDocument;
 }
 
 // START - REDUCER HELPERS
@@ -186,7 +185,7 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 
 	async function HandleEdit(payload: PayLoad) {
 		try {
-			const response = await fetch("/api/edit-json", {
+			const response = await fetch("/api/update-json", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(payload),
@@ -223,7 +222,15 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 								sessionID={sessionID}
 								dispatch={dispatch}
 							></Editor>
-							<button className="p-5 bg-accent">
+							<button
+								className="p-5 bg-accent"
+								onClick={() =>
+									HandleEdit({
+										session_id: sessionID,
+										doc: state,
+									})
+								}
+							>
 								Confirm changes
 							</button>
 						</div>

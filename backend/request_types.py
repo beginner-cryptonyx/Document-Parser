@@ -1,6 +1,9 @@
 from pydantic import BaseModel
 from ruamel.yaml import Any
 
+from package.doclang_types import Document
+
+
 class StartParseRequest(BaseModel):
     session_id: str
     filename: str
@@ -11,5 +14,4 @@ class StartParseRequest(BaseModel):
 
 class PayloadData(BaseModel):
     session_id: str
-    texts: list[Any]  
-    tables: list[Any]
+    doc: Document
