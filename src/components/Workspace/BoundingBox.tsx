@@ -44,7 +44,7 @@ export default function BoundingBox({
 				textLength: text.length,
 			}),
 		);
-	}, [scale, pageWidth, pageHeight]);
+	}, [scale, pageWidth, pageHeight, live, text.length, box]);
 
 	// START OF CODE TO HANDLE INTERACTIVE STUFF
 	function handleMouseDown(e: React.MouseEvent<HTMLTextAreaElement>) {
