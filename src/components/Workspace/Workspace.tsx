@@ -17,9 +17,7 @@ interface PayLoad {
 	// tables: Table[];
 }
 
-
-
-
+// START - REDUCER HELPERS
 function patchTarget(
 	doc: DoclangDocument,
 	target: Target,
@@ -73,24 +71,33 @@ function deleteTarget(doc: DoclangDocument, target: Target): DoclangDocument {
 			...doc,
 			texts: doc.texts.filter((t) => t.self_ref !== target.ref),
 		};
-	}
-	return {
-		...doc,
-		tables: doc.tables.map((table) => {
-			if (table.self_ref !== target.tableRef) return table;
-			return {
-				...table,
-				data: {
-					...table.data,
-					table_cells: table.data.table_cells.filter(
-						(c) => c.id !== target.cellId,
-					),
-				},
-			};
-		}),
-	};
+	} else if (!target.cellId) {
+		return {
+			...doc,
+			tables: doc.tables.filter(
+				(table) => table.self_ref != target.tableRef,
+			),
+		};
+	} else
+		return {
+			...doc,
+			tables: doc.tables.map((table) => {
+				if (table.self_ref !== target.tableRef) return table;
+				return {
+					...table,
+					data: {
+						...table.data,
+						table_cells: table.data.table_cells.filter(
+							(c) => c.id !== target.cellId,
+						),
+					},
+				};
+			}),
+		};
 }
+// END - REDUCER HELPERS
 
+// START - REDUCER
 function reducer(
 	state: DoclangDocument | null,
 	action: Action,
@@ -106,6 +113,7 @@ function reducer(
 			return null;
 	}
 }
+// END - REDUCER
 
 export default function Workspace({ file, sessionID }: WorkspaceProps) {
 	const [currentView, setCurrentView] = useState<"Output" | "Editor">(
@@ -210,7 +218,11 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 					></ChoiceButton>
 					{currentView === "Editor" && state ? (
 						<div>
-							<Editor doc={state!} sessionID={sessionID} dispatch={dispatch}></Editor>
+							<Editor
+								doc={state!}
+								sessionID={sessionID}
+								dispatch={dispatch}
+							></Editor>
 							<button className="p-5 bg-accent">
 								Confirm changes
 							</button>

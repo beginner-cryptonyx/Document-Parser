@@ -100,6 +100,21 @@ export default function BoundingBox({
 		);
 	}
 
+	function onContextMenu(e: React.MouseEvent<HTMLTextAreaElement>) {
+		e.preventDefault();
+		if (e.shiftKey) {
+			onDelete();
+		} else {
+			if (
+				window.confirm(
+					"Are you sure you want to delete this bounding box?",
+				)
+			) {
+				onDelete();
+			}
+		}
+	}
+
 	return (
 		<textarea
 			value={text}
@@ -109,6 +124,7 @@ export default function BoundingBox({
 			}}
 			onMouseMove={handleMouseMove}
 			onChange={(e) => onTextChange(e.target.value)}
+			onContextMenu={onContextMenu}
 			style={{
 				...toPercentStyle({
 					box: live,

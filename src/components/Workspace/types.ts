@@ -76,7 +76,7 @@ export type DoclangDocument = {
 // START DISPATCH RELATED TYPES
 export type Target =
 	| { kind: "text"; ref: string }
-	| { kind: "cell"; tableRef: string; cellId: string };
+	| { kind: "cell"; tableRef: string; cellId: string|null };
 
 export type Action =
 	| { type: "initialize"; payload: DoclangDocument }
