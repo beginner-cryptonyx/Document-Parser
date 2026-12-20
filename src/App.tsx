@@ -13,7 +13,7 @@ interface StartSessionResponse {
 
 export default function App() {
 	const [uploadStatus, setUploadStatus] = useState<fileUploadStatus>("idle");
-	const [selectedFile, setSelectedFiles] = useState<File | null>(null);
+	const [selectedFile, setSelectedFile] = useState<File | null>(null);
 	const [sessionID, setSessionID] = useState<string | null>(null);
 
 	const [health, setHeath] = useState<"Healthy" | "Unhealthy" | "Unknown">(
@@ -43,8 +43,6 @@ export default function App() {
 
 	// temp code
 	const [parsed, setParsed] = useState<boolean>(false);
-	const [blocks, setBlocks] = useState<Block[]>();
-	const [jsonOutput, setJsonOutput] = useState<Block[]>();
 
 	useEffect(() => {
 		if (!parsed) return; // Don't fetch before parsing finishes
@@ -61,10 +59,6 @@ export default function App() {
 
 				const data = await response.json();
 				console.log(data);
-
-				const generated_blocks = generateBlocksFromOCR(data);
-				setBlocks(generated_blocks);
-				console.log(blocks);
 			} catch (error) {
 				console.error("Failed to load JSON:", error);
 			}
@@ -78,21 +72,19 @@ export default function App() {
 	return (
 		sessionID && (
 			<div>
-				<p>{sessionID}</p>
-				<button onClick={checkHealth}>check health</button>
-				<p>Health: {health}</p>
-				<UploadFile
-					selectedFile={selectedFile}
-					status={uploadStatus}
-					setSelectedFiles={setSelectedFiles}
-					setStatus={setUploadStatus}
-					sessionID={sessionID}
-				/>
-				{uploadStatus === "success" && selectedFile && (
-					<Workspace
+				{/* <p>{sessionID}</p> */}
+				{/* <button onClick={checkHealth}>check health</button> */}
+				{/* <p>Health: {health}</p> */}
+				{uploadStatus !== "success" ? (
+					<UploadFile
 						file={selectedFile}
+						setFile={setSelectedFile}
+						status={uploadStatus}
+						setStatus={setUploadStatus}
 						sessionID={sessionID}
-					></Workspace>
+					/>
+				) : (
+					<Workspace sessionID={sessionID}></Workspace>
 				)}
 				<button
 					className="p-3 bg-accent"
@@ -101,11 +93,10 @@ export default function App() {
 					{" "}
 					Test Editor{" "}
 				</button>
-				{blocks && (
-					<div className="w-[70vw]">
-						<Workspace sessionID="ytest" file={null}></Workspace>
-					</div>
-				)}
+
+				<div className="">
+					<Workspace sessionID="ytest"></Workspace>
+				</div>
 			</div>
 		)
 	);

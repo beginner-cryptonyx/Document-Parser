@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import os
 import uuid
 from fastapi import FastAPI, UploadFile, File, HTTPException
@@ -24,11 +25,15 @@ def health_check():
 
 
 @app.post("/api/upload-file")
-async def upload_file(file: UploadFile = File(...), session_id: str | None = None):
+async def upload_file(
+    file: UploadFile = File(...),
+    session_id: str = "",
+):
+
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file uploaded")
 
-    if not session_id:
+    if session_id == "":
         raise HTTPException(status_code=400, detail="Session ID is required")
 
     filename = Path(file.filename).name

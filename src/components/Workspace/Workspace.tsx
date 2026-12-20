@@ -7,7 +7,7 @@ import Editor from "./Editor";
 import type { Action, bbox, DoclangDocument, Target } from "./types";
 import FormatDocling from "./utils";
 
-interface WorkspaceProps extends ViewFileProps {
+interface WorkspaceProps  {
 	sessionID: string;
 }
 
@@ -114,10 +114,10 @@ function reducer(
 }
 // END - REDUCER
 
-export default function Workspace({ file, sessionID }: WorkspaceProps) {
-	const [currentView, setCurrentView] = useState<"Output" | "Editor">(
-		"Output",
-	);
+export default function Workspace({  sessionID }: WorkspaceProps) {
+	const [currentView, setCurrentView] = useState<
+		"Generated JSON" | "Editor" | "Raw Image"
+	>("Editor");
 
 	const [editorFilePath, setEditorFilePath] = useState<string | null>(null);
 	const [parsed, setParsed] = useState<boolean>(false);
@@ -132,7 +132,7 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 		try {
 			const payload = {
 				session_id: sessionID,
-				filename: file!.name,
+				// filename: file!.name,
 			};
 
 			const response = await fetch("/api/start-parse", {
@@ -208,12 +208,12 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 			{parsed ? (
 				<div>
 					<ChoiceButton
-						choices={["Output", "Editor"]}
-						onSelect={(choice: "Output" | "Editor") =>
-							setCurrentView(choice)
-						}
+						choices={["Raw Image", "Editor", "Generated JSON"]}
+						onSelect={(
+							choice: "Generated JSON" | "Editor" | "Raw Image",
+						) => setCurrentView(choice)}
 						selected={currentView}
-						className="w-fit mx-auto"
+						className="w-fit mx-auto mb-10"
 					></ChoiceButton>
 					{currentView === "Editor" && state ? (
 						<div>
@@ -240,7 +240,7 @@ export default function Workspace({ file, sessionID }: WorkspaceProps) {
 				</div>
 			) : (
 				<div>
-					<ViewFile file={file}></ViewFile>
+					{/* <ViewFile file={file}></ViewFile> */}
 					<button
 						onClick={() => {
 							console.log("hi");
