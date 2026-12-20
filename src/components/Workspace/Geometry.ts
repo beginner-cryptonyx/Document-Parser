@@ -145,5 +145,13 @@ export function calculateFontSize({
 	scale: number;
 }) {
 	const area = (box.r - box.l) * (box.b - box.t) * scale * scale;
-	return Math.max(8, Math.sqrt(area / Math.max(1, textLength * 1.1)));
+	const calculated_font_size = Math.max(
+		8,
+		Math.sqrt(area / Math.max(1, textLength * 1.1)),
+	);
+	let reducing_factor = 20
+	if (textLength > 15) reducing_factor = 10
+	if (textLength > 50) reducing_factor = 5;
+	if (textLength > 100) reducing_factor = -10;
+	return Math.min((box.b - box.t) * scale - reducing_factor, calculated_font_size);
 }
