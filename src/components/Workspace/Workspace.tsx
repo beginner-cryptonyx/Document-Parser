@@ -2,6 +2,8 @@ import { useEffect, useState, useReducer } from "react";
 import ChoiceButton from "../small components/ChoiceButton";
 import type { ViewFileProps } from "../ViewFile";
 import ViewFile from "../ViewFile";
+import JsonView from "@uiw/react-json-view";
+import { vscodeTheme } from "@uiw/react-json-view/vscode";
 import Editor from "./Editor";
 
 import type { Action, bbox, DoclangDocument, Target } from "./types";
@@ -117,7 +119,7 @@ function reducer(
 
 export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 	const [currentView, setCurrentView] = useState<
-		"Generated JSON" | "Editor" | "Raw Image"
+		"JSON" | "Editor" | "Raw Image"
 	>("Editor");
 
 	const [editorFilePath, setEditorFilePath] = useState<string | null>(null);
@@ -209,34 +211,43 @@ export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 			{parsed ? (
 				<div>
 					<ChoiceButton
-						choices={["Raw Image", "Editor", "Generated JSON"]}
-						onSelect={(
-							choice: "Generated JSON" | "Editor" | "Raw Image",
-						) => setCurrentView(choice)}
+						choices={["Raw Image", "Editor", "JSON"]}
+						onSelect={(choice: "Raw Image" | "Editor" | "JSON") =>
+							setCurrentView(choice)
+						}
 						selected={currentView}
 						className="w-fit mx-auto mb-10"
 					></ChoiceButton>
-					{currentView === "Editor" && state ? (
-						<div>
-							<Editor
-								doc={state!}
-								sessionID={sessionID}
-								dispatch={dispatch}
-							></Editor>
-							<button
-								className="p-5 bg-accent"
-								onClick={() =>
-									HandleEdit({
-										session_id: sessionID,
-										doc: state,
-									})
-								}
+
+					{state && (
+						<>
+							<div
+								className={`${currentView === "Editor" ? "" : "hidden"}`}
 							>
-								Confirm changes
-							</button>
-						</div>
-					) : (
-						""
+								<Editor
+									doc={state!}
+									sessionID={sessionID}
+									dispatch={dispatch}
+								></Editor>
+								<button
+									className="p-5 bg-accent"
+									onClick={() =>
+										HandleEdit({
+											session_id: sessionID,
+											doc: state,
+										})
+									}
+								>
+									Confirm changes
+								</button>
+							</div>
+							<JsonView
+								className={`${currentView === "JSON" ? "" : "hidden"}`}
+								value={Object(state)}
+								style={vscodeTheme}
+								collapsed={1}
+							/>
+						</>
 					)}
 				</div>
 			) : (
