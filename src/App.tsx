@@ -72,9 +72,9 @@ export default function App() {
 	return (
 		sessionID && (
 			<div>
-				{/* <p>{sessionID}</p> */}
-				{/* <button onClick={checkHealth}>check health</button> */}
-				{/* <p>Health: {health}</p> */}
+				<p>{sessionID}</p>
+				<button onClick={checkHealth}>check health</button>
+				<p>Health: {health}</p>
 				{uploadStatus !== "success" ? (
 					<UploadFile
 						file={selectedFile}
@@ -84,7 +84,10 @@ export default function App() {
 						sessionID={sessionID}
 					/>
 				) : (
-					<Workspace sessionID={sessionID}></Workspace>
+					<Workspace
+						sessionID={sessionID}
+						filename={selectedFile!.name}
+					></Workspace>
 				)}
 				<button
 					className="p-3 bg-accent"
@@ -95,7 +98,10 @@ export default function App() {
 				</button>
 
 				<div className="">
-					<Workspace sessionID="ytest"></Workspace>
+					<Workspace
+						sessionID="ytest"
+						filename="E02_bank_statement.jpg"
+					></Workspace>
 				</div>
 			</div>
 		)

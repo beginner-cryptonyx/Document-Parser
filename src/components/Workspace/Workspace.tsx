@@ -7,8 +7,9 @@ import Editor from "./Editor";
 import type { Action, bbox, DoclangDocument, Target } from "./types";
 import FormatDocling from "./utils";
 
-interface WorkspaceProps  {
+interface WorkspaceProps {
 	sessionID: string;
+	filename: string;
 }
 
 interface PayLoad {
@@ -114,7 +115,7 @@ function reducer(
 }
 // END - REDUCER
 
-export default function Workspace({  sessionID }: WorkspaceProps) {
+export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 	const [currentView, setCurrentView] = useState<
 		"Generated JSON" | "Editor" | "Raw Image"
 	>("Editor");
@@ -132,7 +133,7 @@ export default function Workspace({  sessionID }: WorkspaceProps) {
 		try {
 			const payload = {
 				session_id: sessionID,
-				// filename: file!.name,
+				filename: filename,
 			};
 
 			const response = await fetch("/api/start-parse", {
