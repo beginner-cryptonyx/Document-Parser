@@ -41,33 +41,33 @@ export default function App() {
 		void startSession();
 	}, []);
 
-	// temp code
-	const [parsed, setParsed] = useState<boolean>(false);
+	// // temp code
+	// const [parsed, setParsed] = useState<boolean>(false);
 
-	useEffect(() => {
-		if (!parsed) return; // Don't fetch before parsing finishes
+	// useEffect(() => {
+	// 	if (!parsed) return; // Don't fetch before parsing finishes
 
-		async function getOCRData() {
-			try {
-				const response = await fetch(
-					`http://localhost:8000/uploads/ytest/output.json`,
-				);
+	// 	async function getOCRData() {
+	// 		try {
+	// 			const response = await fetch(
+	// 				`http://localhost:8000/uploads/ytest/output_temp.json`,
+	// 			);
 
-				if (!response.ok) {
-					throw new Error(`HTTP error! Status: ${response.status}`);
-				}
+	// 			if (!response.ok) {
+	// 				throw new Error(`HTTP error! Status: ${response.status}`);
+	// 			}
 
-				const data = await response.json();
-				console.log(data);
-			} catch (error) {
-				console.error("Failed to load JSON:", error);
-			}
-		}
+	// 			const data = await response.json();
+	// 			console.log(data);
+	// 		} catch (error) {
+	// 			console.error("Failed to load JSON:", error);
+	// 		}
+	// 	}
 
-		getOCRData();
-	}, [parsed, sessionID]);
+	// 	getOCRData();
+	// }, [parsed, sessionID]);
 
-	//temp code end
+	// //temp code end
 
 	return (
 		sessionID && (
@@ -89,13 +89,13 @@ export default function App() {
 						filename={selectedFile!.name}
 					></Workspace>
 				)}
-				<button
+				{/* <button
 					className="p-3 bg-accent"
 					onClick={() => setParsed(true)}
 				>
 					{" "}
 					Test Editor{" "}
-				</button>
+				</button> */}
 
 				<div className="">
 					<Workspace
