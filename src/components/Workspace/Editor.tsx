@@ -51,7 +51,11 @@ export default function Editor({ doc, sessionID, dispatch }: EditorProps) {
 				className="absolute inset-0 h-full w-full"
 			/>
 			{doc.texts
-				.filter((text) => text.prov[0].page_no === page)
+				.filter(
+					(text) =>
+						text.prov[0].page_no === page &&
+						text.content_layer !== "invisible",
+				)
 				.map((text) => {
 					return (
 						<BoundingBox
@@ -65,7 +69,7 @@ export default function Editor({ doc, sessionID, dispatch }: EditorProps) {
 					);
 				})}
 			{doc.tables
-				.filter((table) => table.prov[0].page_no === page)
+				.filter((table) => table.prov[0].page_no === page && table.content_layer !== "invisible",)
 				.map((table) => {
 					return table.data.table_cells.map((cell) => (
 						<BoundingBox
