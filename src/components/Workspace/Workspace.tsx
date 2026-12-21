@@ -71,13 +71,19 @@ function deleteTarget(doc: DoclangDocument, target: Target): DoclangDocument {
 	if (target.kind === "text") {
 		return {
 			...doc,
-			texts: doc.texts.filter((t) => t.self_ref !== target.ref),
+			texts: doc.texts.map((text) =>
+				text.self_ref === target.ref
+					? { ...text, content_layer: "invisible" }
+					: text,
+			),
 		};
 	} else if (!target.cellId) {
 		return {
 			...doc,
-			tables: doc.tables.filter(
-				(table) => table.self_ref != target.tableRef,
+			tables: doc.tables.map((table) =>
+				table.self_ref === target.tableRef
+					? { ...table, content_layer: "invisible" }
+					: table,
 			),
 		};
 	} else
@@ -90,7 +96,7 @@ function deleteTarget(doc: DoclangDocument, target: Target): DoclangDocument {
 					data: {
 						...table.data,
 						table_cells: table.data.table_cells.filter(
-							(c) => c.id !== target.cellId,
+							(cell) => cell.id !== target.cellId,
 						),
 					},
 				};
