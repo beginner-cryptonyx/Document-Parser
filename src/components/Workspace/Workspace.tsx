@@ -173,6 +173,7 @@ export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 			try {
 				const response = await fetch(
 					`http://localhost:8000/uploads/${sessionID}/output_temp.json`,
+					{ cache: "no-store" },
 				);
 
 				if (!response.ok) {

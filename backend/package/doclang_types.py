@@ -1,5 +1,6 @@
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
+from pydantic import computed_field
 
 
 class BBox(BaseModel):
@@ -66,11 +67,33 @@ class TableCellType(BaseModel):
     start_row_offset_idx: int = Field(ge=0)
     start_col_offset_idx: int = Field(ge=0)
     text: str
+    column_header: bool = False
+    row_header: bool = False
     # orig: str
+
+    @computed_field
+    @property
+    def end_row_offset_idx(self) -> int:
+        return self.start_row_offset_idx + self.row_span
+
+    @computed_field
+    @property
+    def end_col_offset_idx(self) -> int:
+        return self.start_col_offset_idx + self.col_span
 
 
 class TableData(BaseModel):
     table_cells: list[TableCellType]
+
+    @computed_field
+    @property
+    def num_rows(self) -> int:
+        return max((c.end_row_offset_idx for c in self.table_cells), default=0)
+
+    @computed_field
+    @property
+    def num_cols(self) -> int:
+        return max((c.end_col_offset_idx for c in self.table_cells), default=0)
 
 
 class TableType(BaseModel):
