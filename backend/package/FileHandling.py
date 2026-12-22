@@ -12,50 +12,12 @@ from .doclang_types import (
 
 from pathlib import Path
 
-# def update_json(json_path_input, json_path_output, new_data: list[dict]):
-#     update_ids = {item["id"]: item for item in new_data}
-
-#     with open(json_path_input, "r", encoding="utf-8") as f:
-#         data = json.load(f)
-
-#     # Update the data with new_data
-
-#     for item in data["texts"]:
-#         print(f"Processing item with id: {item.get('self_ref')}")
-#         item_id = item.get("self_ref")
-
-#         if item_id in update_ids.keys():
-#             update_object = update_ids[item_id]
-
-#             item["prov"] = [
-#                 {
-#                     "page_no": 1,
-#                     "bbox": {
-#                         "left": update_object["left"],
-#                         "top": update_object["top"],
-#                         "right": update_object["right"],
-#                         "bottom": update_object["bottom"],
-#                     },
-#                     "charspan": [0, len(update_object["text"])],
-#                 }
-#             ]
-#             item["text"] = update_object["text"]
-
-#     with open(json_path_output, "w", encoding="utf-8") as f:
-#         json.dump(data, f, ensure_ascii=False, indent=4)
-
 
 def flatten_doclang(filename: Path):
     with open(filename, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     document: dict[str, Any] = {}
-
-    # print(data.keys())
-    # print(data["name"])
-    # print(data["origin"])
-    # print(data["pages"])
-    # print(data["body"])
 
     document["name"] = data.get("name", "")
     document["origin"] = OrigType.model_validate(data.get("origin", {}))
@@ -82,6 +44,9 @@ def flatten_doclang(filename: Path):
 
     document["tables"] = tables
 
+    document["groups"] = data.get("groups", [])
+    document["pictures"] = data.get("pictures", [])
+
     return Document.model_validate(document)
     # print(document["tables"])
 
@@ -97,8 +62,6 @@ def export_flattened_doclang(
         encoding="utf-8",
     )
     return output_path
-
-
 
 
 if __name__ == "__main__":

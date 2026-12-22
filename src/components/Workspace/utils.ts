@@ -57,6 +57,8 @@ export function toDocument(raw: DoclangDocument): DoclangDocument {
 				})),
 			},
 		})),
+		groups: raw.groups,
+		pictures: raw.pictures,
 		pages: Object.fromEntries(
 			Object.entries(raw.pages).map(([pageNo, p]) => [
 				pageNo,

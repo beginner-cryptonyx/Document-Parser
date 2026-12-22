@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Any
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic import computed_field
 
@@ -113,5 +113,7 @@ class Document(BaseModel):
     origin: OrigType
     body: BodyType
     texts: list[TextType]
-    tables: list[TableType]
+    tables: list[TableType]    
+    groups: list[dict[str, Any]] = Field(default_factory=list)
+    pictures: list[dict[str, Any]] = Field(default_factory=list)
     pages: dict[int, PageType]

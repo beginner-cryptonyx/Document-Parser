@@ -65,6 +65,8 @@ export type DoclangDocument = {
 			}[];
 		};
 	}[];
+	groups: {}[];
+	pictures: {}[];
 	pages: Record<
 		number,
 		{ size: { width: number; height: number }; page_no: number }
@@ -76,7 +78,7 @@ export type DoclangDocument = {
 // START DISPATCH RELATED TYPES
 export type Target =
 	| { kind: "text"; ref: string }
-	| { kind: "cell"; tableRef: string; cellId: string|null };
+	| { kind: "cell"; tableRef: string; cellId: string | null };
 
 export type Action =
 	| { type: "initialize"; payload: DoclangDocument }
