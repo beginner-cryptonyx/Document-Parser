@@ -34,3 +34,4 @@ dist-ssr
 
 # project specific
 /backend/upload
+/backend/package/test
