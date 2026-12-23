@@ -16,6 +16,7 @@ interface WorkspaceProps {
 
 interface PayLoad {
 	session_id: string;
+	filename: string;
 	doc: DoclangDocument;
 }
 
@@ -129,6 +130,7 @@ export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 	>("Editor");
 
 	const [editorFilePath, setEditorFilePath] = useState<string | null>(null);
+	const [generated, setGenerated] = useState<boolean>(false);
 	const [parsed, setParsed] = useState<boolean>(false);
 
 	const [state, dispatch] = useReducer(reducer, null);
@@ -166,6 +168,7 @@ export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 		}
 	}
 
+	async function GenerateFiles() {}
 	useEffect(() => {
 		if (!parsed) return; // Don't fetch before parsing finishes
 
@@ -195,7 +198,7 @@ export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 
 	async function HandleEdit(payload: PayLoad) {
 		try {
-			const response = await fetch("/api/update-json", {
+			const response = await fetch("/api/generate-files", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(payload),
@@ -236,24 +239,50 @@ export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 									sessionID={sessionID}
 									dispatch={dispatch}
 								></Editor>
-								<button
-									className="p-5 bg-accent"
-									onClick={() =>
-										HandleEdit({
-											session_id: sessionID,
-											doc: state,
-										})
-									}
-								>
+								{/* <button className="p-5 bg-accent">
 									Confirm changes
-								</button>
+								</button> */}
 							</div>
-							<JsonView
-								className={`${currentView === "JSON" ? "" : "hidden"}`}
-								value={Object(state)}
-								style={vscodeTheme}
-								collapsed={1}
-							/>
+							<div
+								className={`flex flex-col ${currentView === "JSON" ? "" : "hidden"}`}
+							>
+								<div className="flex px-5 py-2.5 text-gray-800 bg-yellow-400 rounded-xl mb-10">
+									INFO: Exported JSON won't be the same as
+									JSON in the viewer above. Always use the
+									export JSON button instead of copying the
+									JSON in the viewer
+								</div>
+								<JsonView
+									value={Object(state)}
+									style={vscodeTheme}
+									collapsed={1}
+								/>
+								<div className="flex justify-center mt-10 items-center ">
+									{generated ? (
+										<>
+											<button className="px-4 py-2 bg-blue-500 rounded-md hover:bg-blue-600 transition-all duration-100 m-2 cursor-pointer active:bg-blue-400">
+												Export JSON
+											</button>
+											<button className="px-4 py-2 bg-green-500 rounded-md hover:bg-green-600 transition-all duration-100 m-2 cursor-pointer active:bg-green-400">
+												Export Markdown
+											</button>
+										</>
+									) : (
+										<button
+											className="px-4 py-2 bg-green-500 rounded-md hover:bg-green-600 transition-all duration-100 m-2 cursor-pointer active:bg-green-400"
+											onClick={() =>
+												HandleEdit({
+													session_id: sessionID,
+													filename: filename,
+													doc: state,
+												})
+											}
+										>
+											Generate Files
+										</button>
+									)}
+								</div>
+							</div>
 						</>
 					)}
 				</div>

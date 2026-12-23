@@ -14,4 +14,5 @@ class StartParseRequest(BaseModel):
 
 class PayloadData(BaseModel):
     session_id: str
+    filename:str
     doc: Document

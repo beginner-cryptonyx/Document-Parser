@@ -4,9 +4,14 @@ import os
 import uuid
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from docling_core.types.doc.document import DoclingDocument
 from package.OCR import OCR
 from package.ImageProcessing import ImageProcessor
-from package.FileHandling import flatten_doclang, export_flattened_doclang
+from package.FileHandling import (
+    flatten_doclang,
+    export_flattened_doclang,
+    export_as_markdown,
+)
 from request_types import StartParseRequest, PayloadData
 from fastapi.staticfiles import StaticFiles
 from package.doclang_types import Document
@@ -121,8 +126,12 @@ def start_parse(ParseParams: StartParseRequest):
         ) from exc
 
 
-@app.post("/api/update-json")
-def update_json(payload_data: PayloadData):
+# @app.post("/api/update-json")
+# def update_json():
+
+
+@app.post("/api/generate-files")
+def generate_files(payload_data: PayloadData):
     session_id = payload_data.session_id
     doc = payload_data.doc
 
@@ -130,20 +139,33 @@ def update_json(payload_data: PayloadData):
         raise HTTPException(status_code=400, detail="Session ID is required")
 
     session_path = BASE_DIR / session_id
-    output_json_path = session_path / "output_updated.json"
+    output_json_path = session_path / f"{payload_data.filename}.json"
+    output_md_path = session_path / f"{payload_data.filename}.md"
     print(f"Output JSON Path: {output_json_path}")
 
     if not session_path.exists() or not session_path.is_dir():
         raise HTTPException(status_code=400, detail="Invalid session ID")
 
     try:
-        data = Document.model_dump_json(doc, by_alias=True, ensure_ascii=True, indent=2)
+        data = doc.model_dump(by_alias=True)
+        doclang_doc = DoclingDocument.model_validate(data)
+        hidden = [
+            item
+            for item in [*doclang_doc.texts, *doclang_doc.tables]
+            if item.content_layer == "invisible"
+        ]
 
-        with open(output_json_path, "w", encoding="utf-8") as f:
-            f.write(data)
+        if hidden:
+            doclang_doc.delete_items(node_items=hidden)
+
+        doclang_doc.save_as_markdown(output_md_path)
+        doclang_doc.save_as_json(output_json_path)
+
+
         return {
             "message": "JSON update successful",
-            "output_file": str(output_json_path),
+            "json": str(output_json_path),
+            "md": str(output_md_path),
         }
     except Exception as exc:
         raise HTTPException(

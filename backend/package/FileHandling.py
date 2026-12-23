@@ -1,5 +1,7 @@
 import json
 from typing import Any
+from docling_core.types.doc.document import DoclingDocument
+
 from .doclang_types import (
     Document,
     OrigType,
@@ -62,6 +64,19 @@ def export_flattened_doclang(
         encoding="utf-8",
     )
     return output_path
+
+
+def export_as_markdown(document:Document, export_path: Path):
+    doc = DoclingDocument.model_validate(document)
+    hidden = [
+        item
+        for item in [*doc.texts, *doc.tables]
+        if item.content_layer == "invisible"
+    ]
+    if hidden:
+        doc.delete_items(node_items=hidden)
+        
+    doc.save_as_markdown(export_path)
 
 
 if __name__ == "__main__":
