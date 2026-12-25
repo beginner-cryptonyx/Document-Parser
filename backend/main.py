@@ -3,6 +3,7 @@ from pathlib import Path
 import os
 import uuid
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from docling_core.types.doc.document import DoclingDocument
 from package.OCR import OCR
@@ -19,9 +20,10 @@ import json
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"])
-BASE_DIR = Path("./backend/upload")
+BASE_DIR = Path("./backend/upload").resolve()
+ALLOWED = {".json": "application/json", ".md": "text/markdown"}
 
-app.mount("/uploads", StaticFiles(directory="./backend/upload"), name="uploads")
+app.mount("/uploads", StaticFiles(directory=BASE_DIR), name="uploads")
 
 
 @app.get("/api/health")
@@ -161,7 +163,6 @@ def generate_files(payload_data: PayloadData):
         doclang_doc.save_as_markdown(output_md_path)
         doclang_doc.save_as_json(output_json_path)
 
-
         return {
             "message": "JSON update successful",
             "json": str(output_json_path),
@@ -171,3 +172,17 @@ def generate_files(payload_data: PayloadData):
         raise HTTPException(
             status_code=500, detail=f"Error during JSON update: {exc}"
         ) from exc
+
+
+@app.get("/download/{session_id}/{filename}")
+def download_file(session_id: str, filename: str):
+    path = (BASE_DIR / session_id / filename).resolve()
+
+    if (
+        not path.is_relative_to(BASE_DIR)
+        or path.suffix not in ALLOWED
+        or not path.is_file()
+    ):
+        raise HTTPException(status_code=404, detail="File not found")
+
+    return FileResponse(path, media_type=ALLOWED[path.suffix], filename=path.name)
