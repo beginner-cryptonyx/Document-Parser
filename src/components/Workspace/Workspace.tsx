@@ -125,9 +125,7 @@ function reducer(
 // END - REDUCER
 
 export default function Workspace({ sessionID, filename }: WorkspaceProps) {
-	const [currentView, setCurrentView] = useState<
-		"JSON" | "Editor" | "Raw Image"
-	>("Editor");
+	const [currentView, setCurrentView] = useState<"JSON" | "Editor">("Editor");
 
 	const [editorFilePath, setEditorFilePath] = useState<string | null>(null);
 	const [generated, setGenerated] = useState<boolean>(false);
@@ -221,8 +219,8 @@ export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 			{parsed ? (
 				<div>
 					<ChoiceButton
-						choices={["Raw Image", "Editor", "JSON"]}
-						onSelect={(choice: "Raw Image" | "Editor" | "JSON") =>
+						choices={["Editor", "JSON"]}
+						onSelect={(choice: "Editor" | "JSON") =>
 							setCurrentView(choice)
 						}
 						selected={currentView}
@@ -289,6 +287,7 @@ export default function Workspace({ sessionID, filename }: WorkspaceProps) {
 									)}
 								</div>
 							</div>
+
 						</>
 					)}
 				</div>
