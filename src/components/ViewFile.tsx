@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export interface ViewFileProps {
-	file: { type: "image"; src: string } | { type: "pdf"; pdf: File };
+	file: { type: "image"; src: string };
 }
 
 export default function ViewFile({ file }: ViewFileProps) {
@@ -17,7 +17,6 @@ export default function ViewFile({ file }: ViewFileProps) {
 						alt={file.src}
 						style={{
 							maxWidth: "100%",
-							maxHeight: "600px",
 							objectFit: "contain",
 						}}
 					/>
